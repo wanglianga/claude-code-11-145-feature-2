@@ -1,0 +1,7 @@
+services:
+  spreadsheet:
+    build: .
+    image: local-formula-spreadsheet:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped
