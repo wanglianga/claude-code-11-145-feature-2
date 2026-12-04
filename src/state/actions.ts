@@ -1,6 +1,7 @@
 import type { CellAddr, Rect } from '../core/address';
 import { iterRect } from '../core/address';
 import type { WorkbookEngine, Edit } from '../core/engine';
+import type { PivotDefinition } from '../core/pivot';
 import { SAMPLE_WORKBOOKS } from '../core/samples';
 import {
   buildComputationReport,
@@ -27,8 +28,9 @@ export function downloadJson(filename: string, data: unknown): void {
 export async function saveWorkbook(
   engine: WorkbookEngine,
   name: string,
+  pivotDefinition?: PivotDefinition | null,
 ): Promise<StoredWorkbook> {
-  const project: ProjectFile = exportProject(engine, new Date().toISOString());
+  const project: ProjectFile = exportProject(engine, new Date().toISOString(), pivotDefinition ?? null);
   const record: StoredWorkbook = {
     id: CURRENT_WORKBOOK_ID,
     name,
@@ -56,13 +58,14 @@ export async function reopenLatest(engine: WorkbookEngine): Promise<StoredWorkbo
 export async function openRecord(
   engine: WorkbookEngine,
   record: StoredWorkbook,
-): Promise<void> {
-  const { entries } = parseProject(record.project);
+): Promise<{ pivot?: PivotDefinition }> {
+  const { entries, pivot } = parseProject(record.project);
   engine.replaceAll(entries);
+  return { pivot };
 }
 
-export function exportProjectFile(engine: WorkbookEngine): void {
-  downloadJson(`workbook-${Date.now()}.json`, exportProject(engine, new Date().toISOString()));
+export function exportProjectFile(engine: WorkbookEngine, pivotDefinition?: PivotDefinition | null): void {
+  downloadJson(`workbook-${Date.now()}.json`, exportProject(engine, new Date().toISOString(), pivotDefinition ?? null));
 }
 
 export function exportReport(engine: WorkbookEngine): void {
@@ -72,7 +75,10 @@ export function exportReport(engine: WorkbookEngine): void {
   );
 }
 
-export async function importProjectFile(engine: WorkbookEngine, file: File): Promise<string[]> {
+export async function importProjectFile(
+  engine: WorkbookEngine,
+  file: File,
+): Promise<{ warnings: string[]; pivot?: PivotDefinition }> {
   const text = await file.text();
   let json: unknown;
   try {
@@ -80,9 +86,9 @@ export async function importProjectFile(engine: WorkbookEngine, file: File): Pro
   } catch {
     throw new Error('文件不是合法 JSON');
   }
-  const { entries, warnings } = parseProject(json);
+  const { entries, warnings, pivot } = parseProject(json);
   engine.replaceAll(entries);
-  return warnings;
+  return { warnings, pivot };
 }
 
 export function loadSample(engine: WorkbookEngine, sampleId: string): void {

@@ -444,3 +444,642 @@ label.field {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* —— 透视钻取在网格中的高亮 —— */
+.cell.pivot-drill {
+  background: #f3e8ff;
+  outline: 2px solid #7c3aed;
+  outline-offset: -2px;
+  z-index: 6;
+  font-weight: 600;
+}
+
+/* —— 交互透视面板（底部独立只读预览区） —— */
+.pivot-dock {
+  flex: none;
+  height: 48vh;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-top: 2px solid var(--primary);
+  box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12);
+  z-index: 40;
+}
+.pivot-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px;
+  background: #eef4ff;
+  border-bottom: 1px solid var(--border);
+}
+.pivot-title {
+  font-size: 14px;
+  color: #1e3a8a;
+  white-space: nowrap;
+}
+.pivot-readonly-hint {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pivot-source {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.pivot-range-input {
+  width: 150px;
+  font-family: Consolas, monospace;
+}
+.pivot-head-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pivot-close {
+  padding: 3px 9px;
+  font-weight: 700;
+}
+.pivot-cancel {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.pivot-config {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) minmax(260px, 1.2fr) minmax(260px, 1.3fr);
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: #fbfcfe;
+  max-height: 168px;
+  overflow-y: auto;
+}
+.pivot-zone-label,
+.pivot-filter-head strong {
+  font-size: 12px;
+  color: #334155;
+}
+.pivot-field-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  max-height: 118px;
+  overflow-y: auto;
+}
+.pivot-field-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: grab;
+  font-size: 12px;
+}
+.pivot-field-chip.assigned {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.pivot-field-chip:active {
+  cursor: grabbing;
+}
+.pivot-field-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pivot-num-dot {
+  color: var(--ok);
+  font-weight: 700;
+  font-family: Consolas, monospace;
+}
+.pivot-assign-select {
+  padding: 2px 4px;
+  font-size: 12px;
+  width: 96px;
+}
+.pivot-zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  align-content: start;
+}
+.pivot-zone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 8px;
+  padding: 4px 6px;
+  min-height: 52px;
+  background: #fff;
+}
+.pivot-zone-row0,
+.pivot-zone-row1 {
+  border-color: #93c5fd;
+  background: #f5f9ff;
+}
+.pivot-zone-col0,
+.pivot-zone-col1 {
+  border-color: #c4b5fd;
+  background: #faf7ff;
+}
+.pivot-zone-value {
+  border-color: #86efac;
+  background: #f4fdf6;
+  grid-column: span 1;
+}
+.pivot-zone-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.pivot-zone-title em {
+  font-style: normal;
+}
+.pivot-zone-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+  min-height: 22px;
+}
+.pivot-drop-hint {
+  color: #b0b8c4;
+  font-size: 11px;
+  align-self: center;
+}
+.pivot-zone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px 1px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  max-width: 100%;
+}
+.pivot-zone-chip button {
+  padding: 0 5px;
+  border: none;
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  border-radius: 999px;
+  line-height: 16px;
+  font-size: 12px;
+}
+.pivot-zone-chip button:hover {
+  background: rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+.pivot-agg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pivot-agg select {
+  flex: 1;
+}
+.pivot-demo-btns {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+.pivot-demo-btns button {
+  flex: 1;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+.pivot-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.pivot-filter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.pivot-filter-head button {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.pivot-filter-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.pivot-filter-row select {
+  padding: 3px 4px;
+  font-size: 12px;
+  max-width: 110px;
+}
+.pivot-filter-value {
+  flex: 1;
+  min-width: 60px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.pivot-filter-row button {
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--danger);
+}
+.pivot-filter-no-value {
+  font-size: 11px;
+  color: var(--muted);
+}
+.pivot-muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pivot-ledger-status {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.pivot-ledger-status.ok {
+  color: var(--ok);
+}
+.pivot-ledger-status.bad {
+  color: var(--danger);
+}
+.pivot-ledger-status button {
+  padding: 1px 8px;
+  font-size: 12px;
+}
+.pivot-ledger-meta {
+  color: var(--muted);
+}
+.pivot-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.pivot-banner.stale {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.pivot-banner.computing {
+  background: var(--primary-soft);
+  color: #1e40af;
+}
+.pivot-banner.invalid {
+  background: var(--danger-soft);
+  color: var(--danger);
+  align-items: flex-start;
+  max-height: 96px;
+  overflow-y: auto;
+}
+.pivot-banner.invalid ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+.pivot-banner button {
+  margin-left: auto;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.pivot-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.pivot-result-wrap {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: #fff;
+  position: relative;
+}
+.pivot-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  width: max-content;
+  min-width: 100%;
+}
+.pivot-table th,
+.pivot-table td {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.pivot-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #eef1f5;
+  color: #334155;
+  font-weight: 700;
+  text-align: center;
+  min-width: 96px;
+}
+.pivot-corner {
+  position: sticky;
+  left: 0;
+  z-index: 12;
+  background: #e2e8f0 !important;
+  text-align: left !important;
+  min-width: 170px;
+}
+.pivot-corner-sub {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--muted);
+}
+.pivot-col-head.kind-grand {
+  background: #dbeafe !important;
+}
+.pivot-col-head.kind-outer {
+  background: #ede9fe !important;
+}
+.pivot-head-path {
+  font-weight: 400;
+  font-size: 10px;
+  color: var(--muted);
+}
+.pivot-row-head {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: #f8fafc;
+  text-align: left;
+  font-weight: 600;
+  color: #1f2937;
+  min-width: 170px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pivot-row.kind-grand .pivot-row-head {
+  background: #dbeafe;
+}
+.pivot-row.kind-outer .pivot-row-head {
+  background: #ede9fe;
+}
+.pivot-collapse-btn {
+  border: none;
+  background: transparent;
+  padding: 0 2px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--primary);
+}
+.pivot-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  min-width: 96px;
+  position: relative;
+}
+.pivot-cell.metric-ok:hover {
+  background: var(--primary-soft);
+}
+.pivot-cell.metric-error {
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-weight: 700;
+}
+.pivot-cell.total-cell {
+  background: #eff6ff;
+  font-weight: 700;
+}
+.pivot-cell.subtotal-cell {
+  background: #f5f3ff;
+  font-weight: 700;
+}
+.pivot-cell.drill-active {
+  outline: 2px solid #7c3aed;
+  outline-offset: -2px;
+  z-index: 4;
+}
+.pivot-err-count {
+  display: inline-block;
+  margin-left: 4px;
+  background: var(--danger);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 10px;
+  padding: 0 5px;
+  line-height: 14px;
+}
+.pivot-version-line {
+  position: sticky;
+  bottom: 0;
+  padding: 3px 10px;
+  background: #eef1f5;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  font-family: Consolas, monospace;
+}
+.pivot-empty {
+  padding: 40px 20px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.8;
+}
+.pivot-drill {
+  width: 380px;
+  min-width: 300px;
+  max-width: 46%;
+  border-left: 1px solid var(--border);
+  background: #fff;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.pivot-drill-placeholder {
+  padding: 12px;
+}
+.pivot-drill-placeholder h3,
+.pivot-drill-head h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.pivot-drill-placeholder p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.pivot-drill-view {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pivot-drill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pivot-drill-predicate {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 4px 8px;
+  word-break: break-all;
+}
+.pivot-drill-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  padding: 6px 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pivot-drill-stats b {
+  color: var(--primary);
+  margin-right: 4px;
+}
+.pivot-drill-errors {
+  border: 1px solid #fca5a5;
+  background: var(--danger-soft);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--danger);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pivot-drill-error-item {
+  line-height: 1.6;
+}
+.pivot-drill-error-item button {
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--primary);
+}
+.pivot-drill-rows {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: auto;
+  max-height: 34vh;
+}
+.pivot-drill-rows table {
+  border-collapse: collapse;
+  font-size: 11px;
+  width: 100%;
+}
+.pivot-drill-rows th {
+  position: sticky;
+  top: 0;
+  background: #eef1f5;
+  text-align: left;
+  padding: 3px 6px;
+  z-index: 2;
+}
+.pivot-drill-rows td {
+  border-top: 1px solid var(--border);
+  padding: 3px 6px;
+  vertical-align: top;
+}
+.pivot-drill-id {
+  font-family: Consolas, monospace;
+  color: #6d28d9;
+  white-space: nowrap;
+}
+.pivot-drill-values {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #374151;
+}
+.pivot-drill-rows button {
+  padding: 1px 8px;
+  font-size: 11px;
+}
+.pivot-audit {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.pivot-audit summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+}
+.pivot-audit-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.pivot-audit-list li {
+  border-top: 1px dashed var(--border);
+  padding-top: 3px;
+  line-height: 1.5;
+}
+.audit-kind {
+  display: inline-block;
+  min-width: 104px;
+  font-family: Consolas, monospace;
+  font-weight: 700;
+  color: var(--primary);
+}
+.audit-kind.audit-group-change {
+  color: #7c3aed;
+}
+.audit-kind.audit-contribution-saved {
+  color: var(--ok);
+}
+.audit-kind.audit-source-access {
+  color: #0e7490;
+}
+.audit-kind.audit-definition-change {
+  color: var(--warn);
+}
+.audit-time {
+  color: var(--muted);
+  margin-right: 6px;
+  font-family: Consolas, monospace;
+}
+.pivot-audit-list code {
+  font-size: 10px;
+  color: #475569;
+  word-break: break-all;
+}
+@media (max-width: 1200px) {
+  .pivot-config {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pivot-filters {
+    grid-column: 1 / -1;
+  }
+  .pivot-drill {
+    width: 320px;
+  }
+}

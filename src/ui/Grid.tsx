@@ -45,6 +45,8 @@ interface GridProps {
   showArrows: boolean;
   arrowRects: Rect[];
   onGridKey: (e: React.KeyboardEvent) => void;
+  /** 透视钻取成员对应的地址键集合，命中的源格加高亮样式。 */
+  highlightKeys?: Set<string>;
 }
 
 function cellDisplay(engine: WorkbookEngine, addr: CellAddr): {
@@ -99,6 +101,7 @@ export function Grid(props: GridProps) {
     showArrows,
     arrowRects,
     onGridKey,
+    highlightKeys,
   } = props;
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -240,6 +243,7 @@ export function Grid(props: GridProps) {
                   precedentKeys.has(key(r, c)) ? 'precedent' : '',
                   dependentKeys.has(key(r, c)) ? 'dependent' : '',
                   sourceErrorKeys.has(key(r, c)) ? 'source-error' : '',
+                  highlightKeys?.has(key(r, c)) ? 'pivot-drill' : '',
                 ]
                   .filter(Boolean)
                   .join(' ');

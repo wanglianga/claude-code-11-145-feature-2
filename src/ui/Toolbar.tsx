@@ -27,6 +27,8 @@ interface Props {
   onExportProject: () => void;
   onExportReport: () => void;
   onClear: () => void;
+  onTogglePivot: () => void;
+  pivotOpen: boolean;
   saved: StoredWorkbook[];
 }
 
@@ -90,6 +92,13 @@ export function Toolbar(p: Props) {
         </label>
         <button onClick={() => p.setShowArrows(!p.showArrows)}>
           {p.showArrows ? '隐藏依赖箭头' : '显示依赖箭头'}
+        </button>
+        <button
+          className={p.pivotOpen ? 'primary pivot-toggle active' : 'pivot-toggle'}
+          onClick={p.onTogglePivot}
+          title="打开独立只读交互透视区：拖字段、筛选、点击单元钻取源行"
+        >
+          📊 交互透视汇总
         </button>
       </div>
 

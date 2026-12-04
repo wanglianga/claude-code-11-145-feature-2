@@ -1,6 +1,7 @@
 import type { CellAddr } from './address';
 import { formatAddr, inBounds, parseAddr } from './address';
 import type { WorkbookEngine } from './engine';
+import type { PivotDefinition } from './pivot';
 import { toDisplayString } from './rational';
 
 export const PROJECT_FORMAT = 'local-formula-spreadsheet/project';
@@ -13,16 +14,26 @@ export interface ProjectCell {
   semanticKey: string;
 }
 
+export interface ProjectPivotState {
+  /** 只持久化透视定义；结果 / 钻取 / 台账均不保存，重开后从源与定义重算。 */
+  definition: PivotDefinition;
+}
+
 export interface ProjectFile {
   format: string;
   version: number;
   sheet: { maxRows: number; maxCols: number };
   cells: ProjectCell[];
   exportedAt: string;
+  pivot?: ProjectPivotState | null;
 }
 
 /** 导出工程 JSON：只保存原始输入与语义标识，不保存任何缓存计算结果。 */
-export function exportProject(engine: WorkbookEngine, nowIso: string): ProjectFile {
+export function exportProject(
+  engine: WorkbookEngine,
+  nowIso: string,
+  pivotDefinition?: PivotDefinition | null,
+): ProjectFile {
   const cells: ProjectCell[] = [];
   for (const c of engine.allContents()) {
     cells.push({
@@ -39,12 +50,14 @@ export function exportProject(engine: WorkbookEngine, nowIso: string): ProjectFi
     sheet: engine.bounds,
     cells,
     exportedAt: nowIso,
+    pivot: pivotDefinition ? { definition: pivotDefinition } : null,
   };
 }
 
 export interface ParsedProject {
   entries: { addr: CellAddr; raw: string }[];
   warnings: string[];
+  pivot?: PivotDefinition;
 }
 
 /**
@@ -85,7 +98,39 @@ export function parseProject(json: unknown): ParsedProject {
     seen.add(key);
     entries.push({ addr, raw });
   }
-  return { entries, warnings };
+
+  // 透视定义：仅做形状校验后原样带回；重开由 PivotController 从源 + 定义重新计算。
+  let pivot: PivotDefinition | undefined;
+  const pivotState = obj.pivot;
+  if (typeof pivotState === 'object' && pivotState !== null) {
+    const def = (pivotState as Record<string, unknown>).definition;
+    if (typeof def === 'object' && def !== null) {
+      const d = def as Record<string, unknown>;
+      const rect = d.rect as Record<string, unknown> | undefined;
+      const rectOk =
+        rect &&
+        Number.isInteger(rect.top) &&
+        Number.isInteger(rect.left) &&
+        Number.isInteger(rect.bottom) &&
+        Number.isInteger(rect.right);
+      const namesOk = (v: unknown): v is string[] =>
+        Array.isArray(v) && v.every((x) => typeof x === 'string');
+      if (
+        d.format === 'pivot-definition-v1' &&
+        rectOk &&
+        namesOk(d.rowFields) &&
+        namesOk(d.colFields) &&
+        (d.valueField === null || typeof d.valueField === 'string') &&
+        Array.isArray(d.filters)
+      ) {
+        pivot = d as unknown as PivotDefinition;
+      } else {
+        warnings.push('工程内透视定义形状无效，已忽略透视配置（单元格数据正常恢复）');
+      }
+    }
+  }
+
+  return { entries, warnings, pivot };
 }
 
 export interface ComputationReport {

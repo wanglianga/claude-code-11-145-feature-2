@@ -1,4 +1,4 @@
-import type { CellAddr } from './address';
+import type { CellAddr, Rect } from './address';
 
 export interface SampleEntry {
   addr: CellAddr;
@@ -151,8 +151,67 @@ export function buildStressSample(): SampleWorkbook {
   };
 }
 
+/** —— 1500 行明细台账：透视汇总 / 部门改派 / 维度切换的标准演练底表 —— */
+
+export const DETAIL_LEDGER_ROWS = 1500;
+/** 演练底表的精确数据源矩形：A1:F1501（不含 H 列的表外说明）。 */
+export const DETAIL_LEDGER_RECT: Rect = { top: 0, left: 0, bottom: DETAIL_LEDGER_ROWS, right: 5 };
+export const DETAIL_DEPTS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
+export const DETAIL_REGIONS = ['华东', '华北', '华南', '西南'] as const;
+export const DETAIL_CATEGORIES = ['安装', '材料', '人工', '运输'] as const;
+
+/** 确定性伪随机（线性同余），保证每次生成的 1500 行数值可逐分核对。 */
+function seededCents(i: number): number {
+  // 金额（分）：120.00 ~ 999.99，与行号确定性相关
+  return 12000 + ((i * 1379) % 88000);
+}
+
+export function detailAmountRaw(i: number): string {
+  const cents = seededCents(i);
+  return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`;
+}
+
+/**
+ * 1500 行明细：A 单号（唯一稳定身份）、B 部门（A..G 循环）、
+ * C 区域（4 区循环）、D 金额（两位小数精确值）、E 数量、F 业务类别。
+ * 演练锚点：第 1 数据行（A2:F2）部门为 A、金额 120.00，用于 A→B 改派；
+ * 第 100 数据行（D100）金额 605.21、部门 B，用于单笔改金额。
+ */
+export function buildDetailLedgerSample(): SampleWorkbook {
+  const entries: SampleEntry[] = [];
+  const put = (col: number, row1: number, raw: string): void => {
+    entries.push({ addr: at(col, row1 - 1), raw });
+  };
+
+  const headers = ['单号', '部门', '区域', '金额', '数量', '业务类别'];
+  headers.forEach((h, c) => put(c, 1, h));
+
+  for (let i = 0; i < DETAIL_LEDGER_ROWS; i++) {
+    const r = i + 2; // 工作表第 r 行（1 基）
+    put(0, r, `MX-${String(i + 1).padStart(6, '0')}`);
+    put(1, r, DETAIL_DEPTS[i % DETAIL_DEPTS.length]);
+    put(2, r, DETAIL_REGIONS[i % DETAIL_REGIONS.length]);
+    put(3, r, detailAmountRaw(i));
+    put(4, r, String(1 + ((i * 7) % 50)));
+    put(5, r, DETAIL_CATEGORIES[i % DETAIL_CATEGORIES.length]);
+  }
+
+  // 表外说明（不进入 A1:F1501 透视矩形）
+  put(7, 1, '交互透视演练底表：A1:F1501 为 1500 行明细；可改 D100 金额、把 B2 部门 A 改 B，再把行维度换成「区域」。');
+  put(7, 2, '透视结果在独立只读预览区；点击任一汇总单元可钻取与聚合完全同版的源行。');
+
+  return {
+    id: 'sample-detail-ledger',
+    name: '1500行部门区域明细（透视演练）',
+    description:
+      '1500 行确定性明细：单号为稳定身份，部门 A..G、区域四区、金额精确到分；支持改金额、部门 A→B 的撤旧加新核对，以及切换区域维度的全量重扫与台账重建。',
+    entries,
+  };
+}
+
 export const SAMPLE_WORKBOOKS: SampleWorkbook[] = [
   buildQuoteSample(),
   buildItemizedSample(),
   buildStressSample(),
+  buildDetailLedgerSample(),
 ];

@@ -18,12 +18,16 @@ import {
   saveWorkbook,
 } from '../state/actions';
 import type { StoredWorkbook } from '../core/storage';
+import { createDefinition } from '../core/pivot';
+import { DETAIL_LEDGER_RECT } from '../core/samples';
 import { engine, useEngineVersion } from '../state/workbook';
+import { pivotController, usePivotState } from '../state/pivotStore';
 import { Grid, selectionRect, type Selection } from './Grid';
 import { FormulaBar } from './FormulaBar';
 import { Toolbar } from './Toolbar';
 import { Inspector } from './Inspector';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
+import { PivotPanel } from './PivotPanel';
 
 interface Toast {
   text: string;
@@ -51,7 +55,12 @@ export function App() {
   const [fillStart, setFillStart] = useState('');
   const [fillEnd, setFillEnd] = useState('');
   const [fillValue, setFillValue] = useState('');
+  const [pivotOpen, setPivotOpen] = useState(false);
   const toastTimer = useRef<number | undefined>(undefined);
+
+  // 订阅透视控制器：钻取行高亮集合随同一版结果更新
+  usePivotState();
+  const pivotHighlightKeys = pivotController.drillHighlightKeys();
 
   const showToast = useCallback((text: string, error = false) => {
     setToast({ text, error });
@@ -59,16 +68,22 @@ export function App() {
     toastTimer.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
 
-  // 启动时从 IndexedDB 重开：只恢复原始输入并重新解析求值
+  // 启动时从 IndexedDB 重开：只恢复原始输入并重新解析求值；透视定义恢复后从源重算
   useEffect(() => {
     void (async () => {
       try {
         const all = await listSaved();
         setSaved(all);
         if (all.length > 0) {
-          await openRecord(engine, all[0]);
+          const opened = await openRecord(engine, all[0]);
           setWbName(all[0].name);
-          showToast(`已从本地重开「${all[0].name}」，依赖已重建并重新求值`);
+          if (opened.pivot) {
+            pivotController.applyDefinition(opened.pivot);
+            setPivotOpen(true);
+            showToast(`已从本地重开「${all[0].name}」，工作簿与透视定义均已重建并重算`);
+          } else {
+            showToast(`已从本地重开「${all[0].name}」，依赖已重建并重新求值`);
+          }
         }
       } catch (e) {
         showToast(`读取本地工作簿失败：${(e as Error).message}`, true);
@@ -236,9 +251,13 @@ export function App() {
   const onSave = useCallback(async () => {
     try {
       await engine.whenIdle();
-      const rec = await saveWorkbook(engine, wbName || '未命名工作簿');
+      const rec = await saveWorkbook(
+        engine,
+        wbName || '未命名工作簿',
+        pivotController.getSnapshot().definition,
+      );
       setSaved(await listSaved());
-      showToast(`已保存到浏览器 IndexedDB（id=${rec.id}），仅存原始输入与语义标识`);
+      showToast(`已保存到浏览器 IndexedDB（id=${rec.id}），仅存原始输入、语义标识与透视定义（结果重开重算）`);
     } catch (e) {
       showToast(`保存失败：${(e as Error).message}`, true);
     }
@@ -248,9 +267,13 @@ export function App() {
     try {
       const all = await listSaved();
       if (all.length === 0) return;
-      await openRecord(engine, all[0]);
+      const opened = await openRecord(engine, all[0]);
       setWbName(all[0].name);
-      showToast('已重开：重新解析、重建依赖并求值，未使用任何缓存结果');
+      if (opened.pivot) {
+        pivotController.applyDefinition(opened.pivot);
+        setPivotOpen(true);
+      }
+      showToast('已重开：重新解析、重建依赖并求值；透视从源与定义重新计算，未使用缓存结果');
     } catch (e) {
       showToast(`重开失败：${(e as Error).message}`, true);
     }
@@ -259,9 +282,15 @@ export function App() {
   const onImport = useCallback(
     async (file: File) => {
       try {
-        const warnings = await importProjectFile(engine, file);
+        const { warnings, pivot } = await importProjectFile(engine, file);
+        if (pivot) {
+          pivotController.applyDefinition(pivot);
+          setPivotOpen(true);
+        }
         showToast(
-          `导入完成并已重新求值${warnings.length ? `；提示：${warnings.join('；')}` : ''}`,
+          `导入完成并已重新求值${warnings.length ? `；提示：${warnings.join('；')}` : ''}${
+            pivot ? '；透视定义已恢复并从源重算' : ''
+          }`,
         );
       } catch (e) {
         showToast(`导入失败：${(e as Error).message}`, true);
@@ -274,7 +303,23 @@ export function App() {
     (id: string) => {
       loadSample(engine, id);
       setSelection({ anchor: A1, focus: A1 });
-      showToast('样表已生成，可直接编辑或保存');
+      if (id === 'sample-detail-ledger') {
+        // 1500 行明细：重置透视并直接给出「部门 × 金额 SUM」第一稿，便于三步演练
+        pivotController.reset();
+        setPivotOpen(true);
+        pivotController.applyDefinition(
+          createDefinition(DETAIL_LEDGER_RECT, {
+            rowFields: ['部门'],
+            colFields: [],
+            valueField: '金额',
+            agg: 'SUM',
+          }),
+        );
+        showToast('1500 行明细已生成：透视面板按「部门 × 金额 SUM」出稿；可改 D3/B2、换区域维度、点单元钻取');
+      } else {
+        pivotController.reset();
+        showToast('样表已生成，可直接编辑或保存');
+      }
     },
     [showToast],
   );
@@ -315,9 +360,11 @@ export function App() {
         onSave={onSave}
         onReopen={onReopen}
         onImport={onImport}
+        onTogglePivot={() => setPivotOpen((v) => !v)}
+        pivotOpen={pivotOpen}
         onExportProject={() => {
-          exportProjectFile(engine);
-          showToast('工程 JSON 已导出（含原输入与语义标识，不含缓存结果）');
+          exportProjectFile(engine, pivotController.getSnapshot().definition);
+          showToast('工程 JSON 已导出（含原输入、语义标识与透视定义，不含缓存结果）');
         }}
         onExportReport={() => {
           exportReport(engine);
@@ -348,6 +395,7 @@ export function App() {
             showArrows={showArrows}
             arrowRects={arrowRects}
             onGridKey={onGridKey}
+            highlightKeys={pivotHighlightKeys}
           />
           <div className="status-bar">
             <span>
@@ -371,6 +419,16 @@ export function App() {
           <DiagnosticsPanel engine={engine} version={version} />
         </div>
       </div>
+
+      {pivotOpen && (
+        <PivotPanel
+          controller={pivotController}
+          selectionRect={sel}
+          onJumpAddr={jumpTo}
+          onNotify={showToast}
+          onClose={() => setPivotOpen(false)}
+        />
+      )}
 
       {toast && <div className={`toast${toast.error ? ' error' : ''}`}>{toast.text}</div>}
     </div>
